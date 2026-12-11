@@ -1,0 +1,26 @@
+$ git log --reverse   (23 commits, oldest first)
+# repository: https://github.com/Lila-Murray/Thinking-With-AI-Assignment-3.git
+
+c3ea6bf  2026-12-11 13:30  Claude (AI assistant)  Add project README and repository layout
+6413631  2026-12-11 13:30  Claude (AI assistant)  Add design overview, CT pattern, inputs and constants
+aa9f530  2026-12-11 13:30  Claude (AI assistant)  Pseudocode 1: experiment harness
+c5ec507  2026-12-11 13:30  Claude (AI assistant)  Pseudocode 2: load and validate
+fd56ecd  2026-12-11 13:30  Claude (AI assistant)  Pseudocode 3: feasibility rules and slot search
+149f937  2026-12-11 13:30  Claude (AI assistant)  Pseudocode 4: planning (FCFS vs cost-based assignment)
+468295f  2026-12-11 13:30  Claude (AI assistant)  Pseudocode 5: discrete-event day simulation and dispatch
+08ee617  2026-12-11 13:30  Claude (AI assistant)  Pseudocode 6: metrics
+425e6da  2026-12-11 13:30  Claude (AI assistant)  Pseudocode 7: Monte Carlo robustness runs
+b7d2048  2026-12-11 13:30  Claude (AI assistant)  Add colour-coded system flowchart (PNG + SVG)
+196f718  2026-12-11 13:30  Claude (AI assistant)  Add assumptions where notes and data disagree
+7de35ff  2026-12-11 14:05  Claude (AI assistant)  Add case dataset, requirements and gitignore
+605b8bc  2026-12-11 14:06  Claude (AI assistant)  Module 2: load and validate scenarios from the workbook
+b5a7ce0  2026-12-11 14:06  Claude (AI assistant)  Module 3: feasibility rules, nearest-slot search and schedule assertion
+3c9186f  2026-12-11 14:06  Claude (AI assistant)  Module 4: FCFS and cost-based planners (Stage 1)
+a04f569  2026-12-11 14:07  Claude (AI assistant)  Module 5: discrete-event day simulation with FCFS and score-based dispatch (Stage 2)
+ccc8465  2026-12-11 14:07  Claude (AI assistant)  Module 6: metrics (wait, access delay, utilisation, balance, fairness)
+e12e48d  2026-12-11 14:07  Claude (AI assistant)  Module 1: experiment harness over all scenarios with schedule export
+f3b1572  2026-12-11 14:07  Claude (AI assistant)  Module 7: Monte Carlo robustness runs with seeded re-drawn days
+c28af65  2026-12-11 14:08  Claude (AI assistant)  Add test suite: feasibility rules, Mini_Test hand trace, edge cases, simulator invariants
+8c05058  2026-12-11 14:08  Claude (AI assistant)  Add first full results run (all scenarios, lambda sweep, 200-day Monte Carlo)
+080b3e4  2026-12-11 14:08  Claude (AI assistant)  Document how to run the prototype and summarise results
+b28a39c  2026-12-11 14:09  Claude (AI assistant)  Add script to export the commit log as text and screenshot
