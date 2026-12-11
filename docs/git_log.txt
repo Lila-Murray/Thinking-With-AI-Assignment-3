@@ -1,4 +1,4 @@
-$ git log --reverse   (23 commits, oldest first)
+$ git log --reverse   (28 commits, oldest first)
 # repository: https://github.com/Lila-Murray/Thinking-With-AI-Assignment-3.git
 
 c3ea6bf  2026-12-11 13:30  Claude (AI assistant)  Add project README and repository layout
@@ -24,3 +24,8 @@ c28af65  2026-12-11 14:08  Claude (AI assistant)  Add test suite: feasibility ru
 8c05058  2026-12-11 14:08  Claude (AI assistant)  Add first full results run (all scenarios, lambda sweep, 200-day Monte Carlo)
 080b3e4  2026-12-11 14:08  Claude (AI assistant)  Document how to run the prototype and summarise results
 b28a39c  2026-12-11 14:09  Claude (AI assistant)  Add script to export the commit log as text and screenshot
+f6f4dfc  2026-12-11 14:09  Claude (AI assistant)  Export commit log for the report appendix
+ba0c078  2026-12-11 14:39  Claude (AI assistant)  Add out-of-sample demand generator from the workbook's stated method
+8ed5167  2026-12-11 14:39  Claude (AI assistant)  Add optional shift-end guard on pooled patients (validation found PR2 overtime) + test
+abe7b69  2026-12-11 14:39  Claude (AI assistant)  Add paired validation harness: fresh seeds, new demand, ablation, stress tests, fairness
+a878b8c  2026-12-11 14:39  Claude (AI assistant)  Add validation results (E0-E3)
