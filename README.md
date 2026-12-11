@@ -17,7 +17,8 @@ validation against a naive first-come-first-served (FCFS) baseline.
 | `run_experiments.py` | Experiment harness (module 1): runs everything, writes `results/` |
 | `tests/` | pytest suite (44 tests) |
 | `results/` | Metrics per scenario, per-appointment schedules, lambda sweep, Monte Carlo summary |
-| `docs/` | Exported git commit log (text + screenshot) |
+| `docs/` | Validation report (`VALIDATION.md`) and exported git commit log (text + screenshot) |
+| `validate.py` | Validation harness: paired experiments E0–E3 against FCFS |
 
 | Pseudocode module | Python |
 | --- | --- |
@@ -71,6 +72,10 @@ What the numbers say:
   near requested times leaves less slack late in the day.
 - With Dr Tran absent, both methods leave 15 GP requests unscheduled and report them by ID.
 - Every schedule passes the feasibility assertion (skill, shift, break, no overlap).
+
+## Validation
+
+The full validation against FCFS (method, results tables with 95% CIs, robustness, ablation, fairness by group, checks and verdict) is in [docs/VALIDATION.md](docs/VALIDATION.md). In short: on 500 unseen demand days, the proposed method with the shift-end fix books patients 19.6 min closer to their requested time (−35%), balances practitioner load (utilisation SD −28%) and cuts mean wait by 0.83 min (3.95 → 3.12). It does not reduce worst-case waits. The method as originally specified added about 23 min of overtime a day, because a GP finishing at 16:00 kept taking pooled patients after the shift ended. Run `python validate.py` to reproduce.
 
 ## Data
 
