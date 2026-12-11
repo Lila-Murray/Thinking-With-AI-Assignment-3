@@ -1,0 +1,23 @@
+[
+  {
+    "lambda": 0,
+    "mean_wait": 1.12,
+    "p90_wait": 4.0,
+    "mean_access_delay": 40.4,
+    "util_sd": 0.025
+  },
+  {
+    "lambda": 20,
+    "mean_wait": 1.12,
+    "p90_wait": 4.3,
+    "mean_access_delay": 40.8,
+    "util_sd": 0.04
+  },
+  {
+    "lambda": 60,
+    "mean_wait": 1.25,
+    "p90_wait": 5.0,
+    "mean_access_delay": 39.2,
+    "util_sd": 0.057
+  }
+]

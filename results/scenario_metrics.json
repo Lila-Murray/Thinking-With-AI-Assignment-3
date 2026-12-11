@@ -1,0 +1,436 @@
+{
+  "Core": {
+    "FCFS": {
+      "scheduled": 119,
+      "unscheduled": 1,
+      "unscheduled_ids": [
+        "R119"
+      ],
+      "seen": 98,
+      "no_shows": 21,
+      "unseen": 0,
+      "mean_wait": 1.88,
+      "p90_wait": 6.6,
+      "max_wait": 13,
+      "mean_access_delay": 61.8,
+      "p90_access_delay": 173.0,
+      "utilisation": {
+        "PR1": 0.608,
+        "PR2": 0.646,
+        "PR3": 0.752,
+        "PR4": 0.751,
+        "PR5": 0.735
+      },
+      "util_mean": 0.698,
+      "util_sd": 0.06,
+      "util_range": 0.144,
+      "overtime_min": {
+        "PR1": 0,
+        "PR2": 13,
+        "PR3": 10,
+        "PR4": 0,
+        "PR5": 14
+      },
+      "total_overtime": 37,
+      "service_level": {
+        "routine": 1.0,
+        "semi-urgent": 1.0
+      },
+      "preference_kept": 0.932,
+      "reassigned_on_day": 0,
+      "wait_by_age": {
+        "0-17": 1.07,
+        "18-34": 1.93,
+        "35-54": 2.95,
+        "55-74": 1.29,
+        "75+": 2.18
+      },
+      "wait_by_new_patient": {
+        "N": 1.88,
+        "Y": 1.85
+      },
+      "wait_by_urgency": {
+        "routine": 1.82,
+        "semi-urgent": 2.4
+      }
+    },
+    "PROPOSED": {
+      "scheduled": 119,
+      "unscheduled": 1,
+      "unscheduled_ids": [
+        "R119"
+      ],
+      "seen": 98,
+      "no_shows": 21,
+      "unseen": 0,
+      "mean_wait": 1.12,
+      "p90_wait": 4.3,
+      "max_wait": 9,
+      "mean_access_delay": 40.8,
+      "p90_access_delay": 132.0,
+      "utilisation": {
+        "PR1": 0.725,
+        "PR2": 0.694,
+        "PR3": 0.621,
+        "PR4": 0.703,
+        "PR5": 0.735
+      },
+      "util_mean": 0.696,
+      "util_sd": 0.04,
+      "util_range": 0.115,
+      "overtime_min": {
+        "PR1": 3,
+        "PR2": 66,
+        "PR3": 4,
+        "PR4": 0,
+        "PR5": 14
+      },
+      "total_overtime": 87,
+      "service_level": {
+        "routine": 1.0,
+        "semi-urgent": 1.0
+      },
+      "preference_kept": 0.659,
+      "reassigned_on_day": 4,
+      "wait_by_age": {
+        "0-17": 1.36,
+        "18-34": 1.29,
+        "35-54": 0.73,
+        "55-74": 0.97,
+        "75+": 1.59
+      },
+      "wait_by_new_patient": {
+        "N": 1.09,
+        "Y": 1.31
+      },
+      "wait_by_urgency": {
+        "routine": 1.2,
+        "semi-urgent": 0.4
+      }
+    }
+  },
+  "HighNoShow": {
+    "FCFS": {
+      "scheduled": 119,
+      "unscheduled": 1,
+      "unscheduled_ids": [
+        "R119"
+      ],
+      "seen": 86,
+      "no_shows": 33,
+      "unseen": 0,
+      "mean_wait": 2.24,
+      "p90_wait": 8.0,
+      "max_wait": 20,
+      "mean_access_delay": 61.8,
+      "p90_access_delay": 173.0,
+      "utilisation": {
+        "PR1": 0.628,
+        "PR2": 0.724,
+        "PR3": 0.628,
+        "PR4": 0.585,
+        "PR5": 0.598
+      },
+      "util_mean": 0.633,
+      "util_sd": 0.049,
+      "util_range": 0.139,
+      "overtime_min": {
+        "PR1": 9,
+        "PR2": 0,
+        "PR3": 8,
+        "PR4": 0,
+        "PR5": 0
+      },
+      "total_overtime": 17,
+      "service_level": {
+        "routine": 1.0,
+        "semi-urgent": 1.0
+      },
+      "preference_kept": 0.932,
+      "reassigned_on_day": 0,
+      "wait_by_age": {
+        "0-17": 0.45,
+        "18-34": 3.69,
+        "35-54": 1.05,
+        "55-74": 2.96,
+        "75+": 2.56
+      },
+      "wait_by_new_patient": {
+        "N": 2.27,
+        "Y": 2.0
+      },
+      "wait_by_urgency": {
+        "routine": 2.01,
+        "semi-urgent": 4.0
+      }
+    },
+    "PROPOSED": {
+      "scheduled": 119,
+      "unscheduled": 1,
+      "unscheduled_ids": [
+        "R119"
+      ],
+      "seen": 86,
+      "no_shows": 33,
+      "unseen": 0,
+      "mean_wait": 2.23,
+      "p90_wait": 7.0,
+      "max_wait": 43,
+      "mean_access_delay": 38.5,
+      "p90_access_delay": 140.0,
+      "utilisation": {
+        "PR1": 0.713,
+        "PR2": 0.559,
+        "PR3": 0.632,
+        "PR4": 0.645,
+        "PR5": 0.598
+      },
+      "util_mean": 0.629,
+      "util_sd": 0.052,
+      "util_range": 0.155,
+      "overtime_min": {
+        "PR1": 9,
+        "PR2": 52,
+        "PR3": 0,
+        "PR4": 11,
+        "PR5": 0
+      },
+      "total_overtime": 72,
+      "service_level": {
+        "routine": 1.0,
+        "semi-urgent": 1.0
+      },
+      "preference_kept": 0.705,
+      "reassigned_on_day": 4,
+      "wait_by_age": {
+        "0-17": 0.91,
+        "18-34": 5.38,
+        "35-54": 2.21,
+        "55-74": 1.76,
+        "75+": 1.44
+      },
+      "wait_by_new_patient": {
+        "N": 2.29,
+        "Y": 1.78
+      },
+      "wait_by_urgency": {
+        "routine": 2.2,
+        "semi-urgent": 2.5
+      }
+    }
+  },
+  "Absence": {
+    "FCFS": {
+      "scheduled": 105,
+      "unscheduled": 15,
+      "unscheduled_ids": [
+        "R098",
+        "R102",
+        "R103",
+        "R104",
+        "R105",
+        "R106",
+        "R107",
+        "R109",
+        "R112",
+        "R114",
+        "R115",
+        "R116",
+        "R117",
+        "R119",
+        "R120"
+      ],
+      "seen": 85,
+      "no_shows": 20,
+      "unseen": 0,
+      "mean_wait": 1.48,
+      "p90_wait": 6.0,
+      "max_wait": 10,
+      "mean_access_delay": 53.7,
+      "p90_access_delay": 148.0,
+      "utilisation": {
+        "PR1": 0.651,
+        "PR2": 0.749,
+        "PR4": 0.753,
+        "PR5": 0.735
+      },
+      "util_mean": 0.722,
+      "util_sd": 0.042,
+      "util_range": 0.102,
+      "overtime_min": {
+        "PR1": 0,
+        "PR2": 15,
+        "PR4": 16,
+        "PR5": 14
+      },
+      "total_overtime": 45,
+      "service_level": {
+        "routine": 1.0,
+        "semi-urgent": 1.0
+      },
+      "preference_kept": 0.747,
+      "reassigned_on_day": 0,
+      "wait_by_age": {
+        "0-17": 2.15,
+        "18-34": 2.5,
+        "35-54": 1.25,
+        "55-74": 0.92,
+        "75+": 1.15
+      },
+      "wait_by_new_patient": {
+        "N": 1.35,
+        "Y": 2.23
+      },
+      "wait_by_urgency": {
+        "routine": 1.53,
+        "semi-urgent": 0.5
+      }
+    },
+    "PROPOSED": {
+      "scheduled": 105,
+      "unscheduled": 15,
+      "unscheduled_ids": [
+        "R092",
+        "R098",
+        "R103",
+        "R104",
+        "R105",
+        "R106",
+        "R107",
+        "R109",
+        "R112",
+        "R114",
+        "R115",
+        "R116",
+        "R117",
+        "R119",
+        "R120"
+      ],
+      "seen": 84,
+      "no_shows": 21,
+      "unseen": 0,
+      "mean_wait": 1.18,
+      "p90_wait": 5.0,
+      "max_wait": 9,
+      "mean_access_delay": 41.8,
+      "p90_access_delay": 135.0,
+      "utilisation": {
+        "PR1": 0.792,
+        "PR2": 0.68,
+        "PR4": 0.581,
+        "PR5": 0.735
+      },
+      "util_mean": 0.697,
+      "util_sd": 0.078,
+      "util_range": 0.211,
+      "overtime_min": {
+        "PR1": 12,
+        "PR2": 9,
+        "PR4": 0,
+        "PR5": 14
+      },
+      "total_overtime": 35,
+      "service_level": {
+        "routine": 1.0,
+        "semi-urgent": 1.0
+      },
+      "preference_kept": 0.615,
+      "reassigned_on_day": 1,
+      "wait_by_age": {
+        "0-17": 1.31,
+        "18-34": 0.64,
+        "35-54": 1.25,
+        "55-74": 0.92,
+        "75+": 2.0
+      },
+      "wait_by_new_patient": {
+        "N": 1.14,
+        "Y": 1.38
+      },
+      "wait_by_urgency": {
+        "routine": 1.14,
+        "semi-urgent": 2.0
+      }
+    }
+  },
+  "MiniTest": {
+    "FCFS": {
+      "scheduled": 12,
+      "unscheduled": 0,
+      "unscheduled_ids": [],
+      "seen": 10,
+      "no_shows": 2,
+      "unseen": 0,
+      "mean_wait": 0.0,
+      "p90_wait": 0.0,
+      "max_wait": 0,
+      "mean_access_delay": 11.2,
+      "p90_access_delay": 28.5,
+      "utilisation": {
+        "PA": 0.967,
+        "PB": 0.433
+      },
+      "util_mean": 0.7,
+      "util_sd": 0.267,
+      "util_range": 0.533,
+      "overtime_min": {
+        "PA": 15,
+        "PB": 0
+      },
+      "total_overtime": 15,
+      "service_level": {
+        "routine": 1.0
+      },
+      "preference_kept": 1.0,
+      "reassigned_on_day": 0,
+      "wait_by_age": {
+        "n/a": 0.0
+      },
+      "wait_by_new_patient": {
+        "n/a": 0.0
+      },
+      "wait_by_urgency": {
+        "routine": 0.0
+      }
+    },
+    "PROPOSED": {
+      "scheduled": 12,
+      "unscheduled": 0,
+      "unscheduled_ids": [],
+      "seen": 10,
+      "no_shows": 2,
+      "unseen": 0,
+      "mean_wait": 0.7,
+      "p90_wait": 0.7,
+      "max_wait": 7,
+      "mean_access_delay": 2.5,
+      "p90_access_delay": 13.5,
+      "utilisation": {
+        "PA": 0.733,
+        "PB": 0.667
+      },
+      "util_mean": 0.7,
+      "util_sd": 0.033,
+      "util_range": 0.067,
+      "overtime_min": {
+        "PA": 15,
+        "PB": 0
+      },
+      "total_overtime": 15,
+      "service_level": {
+        "routine": 1.0
+      },
+      "preference_kept": 0.667,
+      "reassigned_on_day": 1,
+      "wait_by_age": {
+        "n/a": 0.7
+      },
+      "wait_by_new_patient": {
+        "n/a": 0.7
+      },
+      "wait_by_urgency": {
+        "routine": 0.7
+      }
+    }
+  }
+}
