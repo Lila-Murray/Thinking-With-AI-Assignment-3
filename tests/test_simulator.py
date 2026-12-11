@@ -90,3 +90,18 @@ def test_named_preference_patients_are_not_pooled():
     day = simulate_day(plan(scn.requests, scn.practitioners, "PROPOSED"), scn.outcomes, scn.practitioners)
     named = {r.rid for r in scn.requests if r.named_preference}
     assert all(v.seen_by == v.planned_practitioner for v in day.visits if v.rid in named)
+
+
+def test_shift_guard_stops_pooling_after_shift_end():
+    """Validation finding: without the guard an early-finishing GP keeps taking pooled patients."""
+    early = Practitioner("E", "Early GP", "GP", 0, 60)      # finishes at 60
+    late = Practitioner("L", "Late GP", "GP", 0, 200)
+    a = Request("A", 0, 0, 60, "GP", "PR-L", 0.1)            # keeps L busy 0-60 (named, not poolable)
+    b = Request("B", 1, 55, 30, "GP", "Any GP", 0.1)         # Any GP, booked with L at 60
+    p = Plan("PROPOSED", [Appointment(a, "L", 0), Appointment(b, "L", 60)], [])
+    out = {"A": Outcome(True, 0, 120), "B": Outcome(True, 0, 30)}   # A overruns, so L is busy until 120
+    loose = simulate_day(p, out, [early, late])
+    guarded = simulate_day(p, out, [early, late], shift_guard=True)
+    seen_by = lambda d: next(v.seen_by for v in d.visits if v.rid == "B")
+    assert seen_by(loose) == "E"            # pooled to the early GP, ending at 90 > 60 + GRACE
+    assert seen_by(guarded) == "L"          # guard keeps it with the GP whose shift allows it

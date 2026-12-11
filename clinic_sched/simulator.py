@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .data import Outcome, Practitioner
+from .feasibility import GRACE
 from .planner import Appointment, Plan
 
 # Dispatch score weights (PROPOSED only)
@@ -73,7 +74,10 @@ def score(c: _Patient, pid: str, now: int) -> float:
 
 
 def simulate_day(plan: Plan, outcomes: dict[str, Outcome], practitioners: list[Practitioner],
-                 method: str | None = None) -> DayResult:
+                 method: str | None = None, shift_guard: bool = False) -> DayResult:
+    """shift_guard=True: a practitioner only takes a pooled patient if the visit is expected to end
+    by their rostered finish + GRACE (clinic rule 3). Added after validation found that without it,
+    a GP who finishes early (PR2, 16:00) keeps taking pooled patients after their shift."""
     method = (method or plan.method).upper()
     P = {p.pid: p for p in practitioners}
 
@@ -131,7 +135,8 @@ def simulate_day(plan: Plan, outcomes: dict[str, Outcome], practitioners: list[P
             def poolable(c: _Patient) -> bool:
                 return (c.assigned != pid and c.appt.request.role == p.role
                         and not c.appt.request.named_preference and free[c.assigned] > now
-                        and now + c.appt.request.duration <= next_own)
+                        and now + c.appt.request.duration <= next_own
+                        and (not shift_guard or now + c.appt.request.duration <= p.finish + GRACE))
 
             cands = [c for c in waiting if c.ready <= now and (c.assigned == pid or poolable(c))]
             early = [c for c in own if c.arrival <= now < c.appt.start and now + c.appt.request.duration <= next_own]
