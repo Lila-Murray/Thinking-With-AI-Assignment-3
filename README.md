@@ -17,7 +17,7 @@ validation against a naive first-come-first-served (FCFS) baseline.
 | `run_experiments.py` | Experiment harness (module 1): runs everything, writes `results/` |
 | `tests/` | pytest suite (44 tests) |
 | `results/` | Metrics per scenario, per-appointment schedules, lambda sweep, Monte Carlo summary |
-| `docs/` | Validation report (`VALIDATION.md`) and exported git commit log (text + screenshot) |
+| `docs/` | Interactive project page (`index.html`, live at https://lila-murray.github.io/Thinking-With-AI-Assignment-3/), validation report (`VALIDATION.md`) and exported git commit log |
 | `validate.py` | Validation harness: paired experiments E0–E3 against FCFS |
 
 | Pseudocode module | Python |

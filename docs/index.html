@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic appointment scheduling</title>
+<meta name="claude:search" content="An interactive presentation of a computational thinking capstone on clinic appointment scheduling. It opens on a day chart of five practitioners' appointments that switches between first-come-first-served and the proposed scheduler, then walks through decomposition notes, pseudocode, flowchart, Python code, validation results, git history and critical evaluation, like a project report or case-study site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a student's capstone report, presented clearly and exactly
+   IDEA the clinic's day sheet: practitioners down the side, the working day across, appointments as blocks
+   PICTURE the Core day drawn as a day sheet for 5 practitioners, switchable between FCFS and the proposed scheduler
+   COLOUR deep clinic green ground for the opening band, white paper below; teal for the proposed method, coral for FCFS and problems
+   TYPE Public Sans 800 + Public Sans, JetBrains Mono for code
+   LAYOUT laptop: title and figures over a full-width day sheet, then numbered report sections; phone: stacked, day sheet scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--paper:light-dark(#f2f7f5,#162321);--ink:light-dark(#14201e,#e6efec);--mute:light-dark(#53625f,#9fb2ad);--rule:light-dark(#d5e2de,#2a3b38);--green:#0e4f4a;--teal:light-dark(#0f8a7e,#3cc3b3);--coral:light-dark(#d2492a,#ff8a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:8px}h3{font-size:19px;margin:22px 0 8px}
+p{margin:.5em 0;max-width:72ch}.mute{color:var(--mute)}.small{font-size:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a{color:var(--teal)}.scroll{overflow-x:auto}
+pre{margin:0;padding:16px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;overflow:auto;max-height:560px;tab-size:4}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-top:1px solid var(--rule)}th{font-size:14px;color:var(--mute);font-weight:600;border-top:0}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;border:0;padding:3px 0;text-align:left}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--green);color:#eaf6f2}
+.hero .mute{color:#a9d3c9}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(34px,5vw,54px)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.figs div{border-top:2px solid #5fb7a8;padding-top:8px}
+.figs b{display:block;font-size:clamp(26px,3.2vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:#a9d3c9}
+.sheet{margin-top:26px;background:#fbfdfc;color:#14201e;border-radius:10px;padding:14px 14px 10px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ctl .seg{display:flex;gap:6px}
+.ctl button{background:#fff;color:#14201e;border-color:#c9d8d4}
+.ctl button[aria-pressed=true]{background:var(--green);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#53625f}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.day{overflow-x:auto}
+.day svg{display:block;width:100%;min-width:720px;height:auto}
+.tip{font-size:14px;color:#53625f;min-height:24px;margin-top:4px}
+@media(max-width:820px){.top{grid-template-columns:1fr}}
+</style>
+<header class="band hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <p class="mute small">Lila Murray · Thinking With AI, Skills Assignment 3 · Case 1</p>
+      <h1>Clinic appointment scheduling</h1>
+      <p class="mute">A greedy planner books each request in booking order, then a discrete-event simulation plays out the day. It is compared with first-come-first-served on the workbook's data and 500 simulated days.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="sheet">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Scheduling method">
+        <button id="mF" aria-pressed="false">First-come-first-served</button>
+        <button id="mP" aria-pressed="true">Proposed scheduler</button>
+      </div>
+      <div class="legend"><span><i style="background:#0f8a7e"></i>Seen on time</span><span><i style="background:#d2492a"></i>Waited</span><span><i style="background:#fff;border:1.5px dashed #8aa39d"></i>No-show</span><span><i style="background:#e4ece9"></i>Break</span></div>
+    </div>
+    <div class="day"><svg id="day" viewBox="0 0 1000 300" role="img" aria-label="Core day appointments by practitioner"></svg></div>
+    <div class="tip" id="tip">Core day, realised outcomes, proposed method as specified. Tap or hover a block for its details.</div>
+  </div>
+</div></header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;padding:10px 10px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border-radius:6px}
+nav a:hover{background:var(--paper)}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav aria-label="Report sections"><div class="scroll">
+  <a href="#decomposition">1 Decomposition</a><a href="#pseudocode">2 Pseudocode</a><a href="#flowchart">3 Flowchart</a><a href="#prototype">4 Prototype</a><a href="#validation">5 Testing &amp; validation</a><a href="#results">6 Results</a><a href="#git">7 Git history</a><a href="#evaluation">8 Critical evaluation</a>
+</div></nav>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px;align-items:start}
+.notes figure{margin:0}.notes img{width:100%;height:auto;border-radius:8px;border:1px solid var(--rule);display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin-top:16px;padding:0;list-style:none}
+.parts li{background:var(--paper);border-radius:8px;padding:12px 14px;font-size:15px}
+.parts b{display:block}
+@media(max-width:640px){.notes{grid-template-columns:1fr}}
+</style>
+<section class="band" id="decomposition"><div class="wrap">
+  <h2>1 Decomposition</h2>
+  <p>My handwritten framing: the problem split into seven parts, what is modelled and hidden, the assumptions, and the computational-thinking summary.</p>
+  <ul class="parts">
+    <li><b>Demand generation</b>Arrivals with a time-of-day profile, plus skill, urgency and duration per request</li>
+    <li><b>Supply model</b>5 practitioners with skill sets and shifts</li>
+    <li><b>Assignment</b>Which practitioner serves which request</li>
+    <li><b>Sequencing</b>In what order requests are served</li>
+    <li><b>Feasibility rules</b>Skill match, appointment fits inside the shift, no overlaps, asserted on every schedule</li>
+    <li><b>Metrics</b>How long a patient waits, tail wait, service-level target, load balance</li>
+    <li><b>Experiment harness</b>Test setup to run the comparison</li>
+  </ul>
+  <div class="notes">
+    <figure><img src="img/notes-decomposition.jpg" alt="Handwritten notes: decomposition, abstraction and assumptions" loading="lazy" width="1005" height="1600"><figcaption>Decomposition, abstraction and assumptions</figcaption></figure>
+    <figure><img src="img/notes-ct.jpg" alt="Handwritten notes: computational thinking summary" loading="lazy" width="1100" height="1061"><figcaption>Computational thinking summary</figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.tabs button{font-size:14px}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.cbar b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:400}
+</style>
+<section class="band" id="pseudocode" style="background:var(--paper)"><div class="wrap">
+  <h2>2 Pseudocode</h2>
+  <p>Seven modules, one per part of the decomposition, written before any code.</p>
+  <div class="viewer" data-set="pseudo"></div>
+</div></section>
+
+<section class="band" id="flowchart"><div class="wrap">
+  <h2>3 Flowchart</h2>
+  <p>Stage 1 books each request; Stage 2 simulates the day. The pink boxes are the only steps where FCFS and the proposed method differ.</p>
+  <figure style="margin:14px 0 0;max-width:720px"><a href="img/flowchart.jpg" target="_blank" rel="noopener"><img src="img/flowchart.jpg" alt="Flowchart of the clinic scheduling system: planning stage, simulation stage and experiment loop" loading="lazy" width="1200" height="2779" style="width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;background:#fff"></a><figcaption>Open the image to see it full size.</figcaption></figure>
+</div></section>
+
+<section class="band" id="prototype" style="background:var(--paper)"><div class="wrap">
+  <h2>4 Working Python prototype</h2>
+  <p>One file per pseudocode module. Run <code>python run_experiments.py</code> for all scenarios and a 200-day Monte Carlo, and <code>python -m pytest</code> for the 45 tests.</p>
+  <div class="viewer" data-set="proto"></div>
+</div></section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(18px,3vw,36px);margin-top:14px}
+.vgrid img{width:100%;height:auto;border-radius:8px;border:1px solid var(--rule);display:block}
+.str{font-weight:600}.str.s{color:var(--teal)}.str.x{color:var(--coral)}
+@media(max-width:860px){.vgrid{grid-template-columns:1fr}}
+</style>
+<section class="band" id="validation"><div class="wrap">
+  <h2>5 Testing notes and validation</h2>
+  <p>Paired simulation against FCFS: on every simulated day both methods face the same requests and outcomes. Verdict for the proposed method with the shift-end fix, on 500 new demand days.</p>
+  <div class="vgrid">
+    <figure style="margin:0"><img src="img/notes-testing-0.jpg" alt="Handwritten validation and testing notes" loading="lazy" width="836" height="1368"><img src="img/notes-testing-1.jpg" alt="Handwritten note on real-world limits" loading="lazy" width="1100" height="241" style="margin-top:8px"><figcaption>My validation and testing notes</figcaption></figure>
+    <div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Claim</th><th>Evidence</th><th>Strength</th></tr></thead><tbody id="claims"></tbody></table></div>
+      <h3>Experiments</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Experiment</th><th>What varies</th><th>Days</th><th>Seed</th></tr></thead><tbody id="exps"></tbody></table></div>
+      <h3>Metrics</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Metric</th><th>Why it fits</th></tr></thead><tbody id="mets"></tbody></table></div>
+    </div>
+  </div>
+  <h3>Validation and generator code</h3>
+  <div class="viewer" data-set="valid"></div>
+</div></section>
+
+<style>
+.dumb{display:grid;gap:12px;margin:16px 0 8px}
+.dr{display:grid;grid-template-columns:10em minmax(0,1fr) 7.5em;gap:12px;align-items:center}
+.dr .l{font-weight:600;font-size:15px;line-height:1.25}.dr .l span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.track{position:relative;height:22px;border-bottom:1px solid var(--rule)}
+.track .seg{position:absolute;top:10px;height:3px;background:var(--mute);opacity:.5}
+.track .d{position:absolute;top:5px;width:13px;height:13px;border-radius:50%;transform:translateX(-50%)}
+.d.f{background:var(--coral)}.d.p{background:var(--teal)}
+.dr .v{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:560px){.dr{grid-template-columns:minmax(0,1fr) 7em}.dr .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" id="results" style="background:var(--paper)"><div class="wrap">
+  <h2>6 Results</h2>
+  <p>Booking accuracy and balance improve clearly; typical waits improve by under a minute; worst-case waits do not. 500 new demand days, difference = proposed − FCFS with 95% CI.</p>
+  <div class="legend" style="color:var(--mute)"><span><i style="background:var(--coral)"></i>FCFS</span><span><i style="background:var(--teal)"></i>Proposed + fix</span></div>
+  <div class="dumb" id="dumb"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Metric</th><th>FCFS</th><th>Proposed as specified</th><th>Difference</th><th>Proposed + fix</th><th>Difference</th><th>Days better (fix)</th></tr></thead><tbody id="main"></tbody></table></div>
+  <h3>Robustness: proposed + fix vs FCFS across conditions</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Condition</th><th>Days</th><th>Mean wait</th><th>P90 wait</th><th>Access delay</th><th>Utilisation SD</th><th>Overtime</th><th>Unscheduled</th></tr></thead><tbody id="rob"></tbody></table></div>
+</div></section>
+
+
+<style>
+.pushes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+.push{border-top:3px solid var(--green);padding-top:10px}
+.push h3{margin:0 0 2px}
+.push ol{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.push li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--rule)}
+.push code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mute)}
+@media(max-width:860px){.pushes{grid-template-columns:1fr}}
+</style>
+<section class="band" id="git" style="background:var(--paper)"><div class="wrap">
+  <h2>7 Git history</h2>
+  <p>28 commits, grouped by the three pushes I approved. Commits are authored "Claude (AI assistant)" because Claude ran the git commands at my direction.</p>
+  <div class="pushes" id="pushes"></div>
+</div></section>
+
+<style>
+.essay{max-width:760px}
+.essay h3{margin-top:26px}
+.essay ol{padding-left:1.3em}.essay li{margin:.4em 0}
+footer{background:var(--green);color:#eaf6f2}footer a{color:#bfeee5}
+</style>
+<section class="band" id="evaluation"><div class="wrap essay">
+  <h2>8 Critical evaluation</h2>
+  <h3>The role AI played</h3>
+  <p>Claude (Opus 5.5) helped me to turn my handwritten decomposition notes into pseudocode and a comprehensive flowchart. Together, we created seven Python modules, built a 44-test suite, and a validation harness. I supplied the framing, detailed prompting, and made the key judgements. I rejected ordering requests by requested time because the clinic would not have that information when the request arrives, furthermore, AI also helped with flagging where my notes and the data disagreed. There was no urgency field, so walk-in requests became a proxy for semi-urgent and no-shows had to be modelled rather than ignored. The AI-written work was not reliable on its own, and the validation showed this in three ways:</p>
+  <ol>
+    <li><b>Results overstated the benefits.</b> Early output showed access delay cut by roughly 21 minutes, but the weights had been tuned on the Core day. Testing on 500 freshly generated days with unseen seeds shrank the claim.</li>
+    <li><b>A real defect was found.</b> The dispatcher let a GP keep taking on pooled patients after the shift ended, adding 22-23 minutes of overtime a day and breaking clinic rule 3. With the fix applied, the wait gain on the Core day disappears (−0.05 min, 95% CI −0.11 to +0.01).</li>
+    <li><b>Checking was partly circular.</b> The same AI wrote the code and most of the tests, so it could share blind spots. The hand-traced Mini_Test and the fresh-seed paired design were my independent checks.</li>
+  </ol>
+  <p>My conclusion is that AI sped up the build but I couldn't justify its judgments. The main risks were automation bias and working-looking code as correct.</p>
+  <h3>Fairness</h3>
+  <p>The benefits are real but uneven; booked slots land 19.6 minutes closer to the requested time (35% better than FCFS) and the spread of utilisation across practitioners falls 28%. Typical waits improve by less than a minute (3.95 to 3.12 minutes), and worst-case waits don't improve at all.</p>
+  <ol>
+    <li><b>Urgency is a proxy, not clinical triage.</b> Treating walk-ins as semi-urgent is a stated assumption, and a clinician would judge urgency differently based on the circumstances.</li>
+    <li><b>Group fairness is only partly tested.</b> I measured waits by age band and new versus returning patients. A system can look fair on average and still disadvantage a group, so this check needs to be repeated regularly before use.</li>
+    <li><b>Staff fairness is partial.</b> Balance applies to GPs, but the single nurse cannot be balanced against anyone. The overtime defect showed that "balanced utilisation" can hide a heavier load on one person.</li>
+  </ol>
+  <h3>Privacy</h3>
+  <p>Given that the data is synthetic, no real patient was exposed and a real deployment would be different. Appointment type (for example, a chronic care review) reveals health information which is sensitive. There are multiple privacy acts to protect patient's medical histories and information. The model also uses age band, new-patient status and lead time to estimate no-show probability which is considered profiling and could lead to some groups being treated differently, such as higher no-show estimate for ages 18-34. I would apply data minimisation: the scheduler needs duration, role and time, not a patient's identity. I would also keep real records out of general-purpose AI systems due to disclosure of patient's personal information.</p>
+  <h3>Transparency</h3>
+  <p>The scoring rule is interpretable, which is a strength: access delay, load, preference penalty, urgency, wait time, continuity and job length are all visible terms. The weights (30, 1, 5, 10) were hand-chosen and tuned on one day. A patient seen out of order has no way to know why. A deployment should log the score components behind each decision, tell patients that order may change, and let staff oversee and override the ranking to avoid patient conflict.</p>
+  <h3>Accountability</h3>
+  <p>Responsibility for a patient harmed by a long wait stays with the clinic and its clinicians, not with the algorithm or the AI that wrote it. For this project, accountability means I must be able to defend the decisions in my own words; that includes the decisions the AI proposed, and the pending decision on whether the shift-end guard becomes the default. I would make it the default because the unfixed version breaks a clinic rule. I also wouldn't recommend deployment yet. The wait improvement is not exactly reliable on realistic demand, and a live trial would need 49 days per method to detect it. The benefit that does hold up is booking accuracy and a more balanced load, which comes with a slightly higher chance that a request goes unbooked.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Repository:</b> <a href="https://github.com/Lila-Murray/Thinking-With-AI-Assignment-3">github.com/Lila-Murray/Thinking-With-AI-Assignment-3</a></p>
+  <p class="small" style="color:#a9d3c9">Data: SA3_Case1_ClinicAppointments.xlsx (course-supplied synthetic data). Built with Claude Opus 5.5.</p>
+</div></footer>
+
+<script>
+{
+const S={"FCFS":[["R096","PR1",0,11,0,0,1],["R063","PR1",15,28,15,0,1],["R118","PR1",30,43,30,0,1],["R040","PR1",40,55,40,null,0],["R033","PR1",60,75,60,null,0],["R021","PR1",79,96,75,0,1],["R035","PR1",96,104,90,5,1],["R085","PR1",100,115,100,null,0],["R018","PR1",120,150,120,null,0],["R001","PR1",153,166,150,0,1],["R080","PR1",166,175,165,0,1],["R087","PR1",180,195,180,0,1],["R077","PR1",195,211,195,0,1],["R056","PR1",215,250,215,0,1],["R094","PR1",255,265,255,null,0],["R034","PR1",315,330,315,null,0],["R025","PR1",335,350,335,null,0],["R097","PR1",350,358,350,0,1],["R092","PR1",360,400,360,0,1],["R090","PR1",400,423,400,0,1],["R049","PR1",423,439,415,3,1],["R009","PR1",439,445,430,9,1],["R003","PR1",445,455,440,5,1],["R006","PR1",455,465,455,null,0],["R016","PR1",465,478,465,0,1],["R044","PR1",486,499,485,0,1],["R005","PR1",505,519,505,0,1],["R013","PR1",520,528,520,0,1],["R048","PR1",530,540,530,null,0],["R052","PR1",540,550,540,null,0],["R015","PR2",7,17,5,0,1],["R088","PR2",25,34,25,0,1],["R050","PR2",40,54,40,0,1],["R065","PR2",55,74,55,0,1],["R043","PR2",80,92,80,0,1],["R004","PR2",100,113,100,0,1],["R059","PR2",121,136,115,0,1],["R002","PR2",140,152,140,0,1],["R061","PR2",155,185,155,null,0],["R062","PR2",185,204,185,0,1],["R082","PR2",225,235,225,0,1],["R074","PR2",290,300,290,null,0],["R073","PR2",300,315,300,null,0],["R071","PR2",315,330,315,0,1],["R069","PR2",330,341,330,0,1],["R068","PR2",345,355,345,null,0],["R064","PR2",355,367,355,0,1],["R058","PR2",365,380,365,null,0],["R047","PR2",380,416,380,0,1],["R036","PR2",416,427,410,6,1],["R032","PR2",427,435,425,2,1],["R030","PR2",438,458,435,0,1],["R024","PR2",458,467,450,8,1],["R010","PR2",467,493,460,5,1],["R014","PR3",64,84,60,0,1],["R028","PR3",84,101,75,9,1],["R060","PR3",101,119,90,11,1],["R012","PR3",119,130,115,4,1],["R011","PR3",140,154,140,0,1],["R067","PR3",155,185,155,null,0],["R072","PR3",185,206,185,0,1],["R098","PR3",206,232,200,6,1],["R102","PR3",230,245,230,null,0],["R116","PR3",245,257,245,0,1],["R086","PR3",270,284,270,0,1],["R107","PR3",349,391,345,0,1],["R117","PR3",391,426,385,6,1],["R120","PR3",426,436,425,1,1],["R055","PR3",455,495,455,0,1],["R039","PR3",501,511,495,0,1],["R026","PR3",511,528,505,6,1],["R054","PR3",528,535,520,8,1],["R057","PR3",537,550,535,0,1],["R007","PR4",38,49,30,0,1],["R066","PR4",49,66,40,9,1],["R115","PR4",66,83,55,11,1],["R027","PR4",83,97,70,13,1],["R038","PR4",97,107,85,12,1],["R023","PR4",110,125,110,null,0],["R029","PR4",135,146,135,0,1],["R020","PR4",146,153,145,1,1],["R079","PR4",156,188,155,0,1],["R083","PR4",194,216,185,0,1],["R099","PR4",216,226,215,1,1],["R104","PR4",230,247,230,0,1],["R105","PR4",300,334,300,0,1],["R106","PR4",340,352,340,0,1],["R112","PR4",355,366,355,0,1],["R019","PR4",380,394,380,0,1],["R114","PR4",394,405,390,4,1],["R109","PR4",406,425,405,0,1],["R103","PR4",425,439,420,5,1],["R053","PR4",439,448,435,4,1],["R070","PR4",450,466,450,0,1],["R084","PR4",475,487,475,0,1],["R081","PR4",495,524,495,0,1],["R093","PR4",525,540,525,null,0],["R051","PR5",55,63,55,0,1],["R017","PR5",80,87,80,0,1],["R037","PR5",90,106,90,0,1],["R041","PR5",110,120,110,null,0],["R095","PR5",124,139,120,0,1],["R100","PR5",140,150,140,0,1],["R110","PR5",150,178,150,0,1],["R022","PR5",178,207,175,3,1],["R111","PR5",207,237,205,2,1],["R108","PR5",274,283,270,0,1],["R089","PR5",295,304,295,0,1],["R113","PR5",313,332,305,0,1],["R101","PR5",345,367,345,0,1],["R091","PR5",367,378,365,2,1],["R078","PR5",378,404,375,3,1],["R076","PR5",404,427,395,9,1],["R031","PR5",415,425,415,null,0],["R045","PR5",430,445,430,0,1],["R046","PR5",445,461,440,5,1],["R075","PR5",462,476,460,0,1],["R042","PR5",476,490,470,6,1],["R008","PR5",492,524,490,0,1],["R119","U",null,null,380,null,0]],"PROPOSED":[["R060","PR1",0,18,0,0,1],["R063","PR1",18,31,15,3,1],["R014","PR1",39,59,35,0,1],["R050","PR1",59,73,50,9,1],["R033","PR1",60,75,60,null,0],["R021","PR1",79,96,75,0,1],["R072","PR1",96,117,90,6,1],["R023","PR1",110,125,110,null,0],["R029","PR1",135,146,135,0,1],["R001","PR1",153,166,150,0,1],["R080","PR1",166,175,165,0,1],["R087","PR1",180,195,180,0,1],["R077","PR1",195,211,195,0,1],["R056","PR1",215,250,215,0,1],["R114","PR1",255,266,255,0,1],["R116","PR1",315,327,315,0,1],["R109","PR1",366,385,365,0,1],["R096","PR1",385,396,380,5,1],["R093","PR1",395,410,395,null,0],["R090","PR1",410,433,410,0,1],["R082","PR1",433,443,425,8,1],["R016","PR1",443,456,440,3,1],["R006","PR1",455,465,455,null,0],["R052","PR1",465,475,465,null,0],["R068","PR1",475,485,475,null,0],["R044","PR1",486,499,485,0,1],["R005","PR1",505,519,505,0,1],["R030","PR1",523,543,520,0,1],["R048","PR1",535,545,535,null,0],["R007","PR2",8,19,0,0,1],["R015","PR2",19,29,10,7,1],["R028","PR2",35,52,35,0,1],["R038","PR2",60,70,60,0,1],["R043","PR2",80,92,80,0,1],["R004","PR2",100,113,100,0,1],["R085","PR2",115,130,115,null,0],["R002","PR2",140,152,140,0,1],["R118","PR2",155,168,155,0,1],["R062","PR2",168,187,165,3,1],["R098","PR2",195,221,195,0,1],["R112","PR2",225,236,225,0,1],["R107","PR2",289,331,285,0,1],["R025","PR2",335,350,335,null,0],["R074","PR2",350,360,350,null,0],["R103","PR2",365,379,380,0,1],["R047","PR2",395,431,395,0,1],["R071","PR3",425,440,425,0,1],["R070","PR2",440,456,440,0,1],["R064","PR2",456,468,455,1,1],["R036","PR1",465,476,465,0,1],["R032","PR2",480,488,480,0,1],["R035","PR3",61,69,60,0,1],["R059","PR3",81,96,75,0,1],["R066","PR3",96,113,90,6,1],["R094","PR3",105,115,105,null,0],["R012","PR3",115,126,115,0,1],["R011","PR3",140,154,140,0,1],["R067","PR3",155,185,155,null,0],["R088","PR3",185,194,185,0,1],["R099","PR3",200,210,200,0,1],["R102","PR3",215,230,215,null,0],["R105","PR3",230,264,230,0,1],["R086","PR3",270,284,270,0,1],["R034","PR3",285,300,285,null,0],["R092","PR3",370,410,370,0,1],["R084","PR3",410,422,410,0,1],["R073","PR3",425,440,425,null,0],["R003","PR3",440,450,440,0,1],["R057","PR3",452,465,450,0,1],["R058","PR3",465,480,465,null,0],["R049","PR3",490,506,485,0,1],["R013","PR3",506,514,500,6,1],["R024","PR2",510,519,510,0,1],["R026","PR3",520,537,520,0,1],["R054","PR3",537,544,535,2,1],["R040","PR4",40,55,40,null,0],["R065","PR4",55,74,55,0,1],["R027","PR4",74,88,70,4,1],["R061","PR4",90,120,90,null,0],["R018","PR4",120,150,120,null,0],["R020","PR4",150,157,150,0,1],["R079","PR4",161,193,160,0,1],["R083","PR4",199,221,190,0,1],["R104","PR4",221,238,220,1,1],["R106","PR4",238,250,235,3,1],["R115","PR4",300,317,300,0,1],["R117","PR4",317,352,315,2,1],["R120","PR4",365,375,365,0,1],["R019","PR4",380,394,380,0,1],["R097","PR4",394,402,390,4,1],["R081","PR4",402,431,400,2,1],["R009","PR4",431,437,430,1,1],["R053","PR4",440,449,440,0,1],["R055","PR4",455,495,455,0,1],["R039","PR4",501,511,495,0,1],["R010","PR4",511,537,505,4,1],["R069","PR2",535,546,535,0,1],["R051","PR5",55,63,55,0,1],["R017","PR5",80,87,80,0,1],["R037","PR5",90,106,90,0,1],["R041","PR5",110,120,110,null,0],["R095","PR5",124,139,120,0,1],["R100","PR5",140,150,140,0,1],["R110","PR5",150,178,150,0,1],["R022","PR5",178,207,175,3,1],["R111","PR5",207,237,205,2,1],["R108","PR5",274,283,270,0,1],["R089","PR5",295,304,295,0,1],["R113","PR5",313,332,305,0,1],["R101","PR5",345,367,345,0,1],["R091","PR5",367,378,365,2,1],["R078","PR5",378,404,375,3,1],["R076","PR5",404,427,395,9,1],["R031","PR5",415,425,415,null,0],["R045","PR5",430,445,430,0,1],["R046","PR5",445,461,440,5,1],["R075","PR5",462,476,460,0,1],["R042","PR5",476,490,470,6,1],["R008","PR5",492,524,490,0,1],["R119","U",null,null,380,null,0]],"prac":[["PR1","Dr Amelia Hart","GP",0,540,270,315],["PR2","Dr Ravi Menon","GP",0,480,240,285],["PR3","Dr Sophie Tran","GP",60,540,300,345],["PR4","Dr Kai Nguyen","GP",30,540,255,300],["PR5","Nurse Jack Whitfield","Nurse",0,510,240,270]]};
+const PSEUDO=[["1 Experiment harness", "SCENARIOS ← {\n  \"Core\":       (Requests_Core,       Realised_Core,       Practitioners),\n  \"HighNoShow\": (Requests_HighNoShow, Realised_HighNoShow, Practitioners),\n  \"Absence\":    (Requests_Core,       Realised_Core,       Practitioners_Absence),\n  \"MiniTest\":   (Mini_Test,           Mini_Test,           PA/PB 08:00–10:30)\n}\nMETHODS ← [\"FCFS\", \"PROPOSED\"]\n\nFOR EACH scenario IN SCENARIOS:\n    requests, outcomes, practitioners ← LOAD_AND_VALIDATE(scenario)\n    FOR EACH method IN METHODS:\n        schedule, unscheduled ← PLAN(requests, practitioners, method)\n        ASSERT_FEASIBLE(schedule, practitioners)\n        results ← SIMULATE_DAY(schedule, outcomes, practitioners, method)\n        metrics ← COMPUTE_METRICS(results, schedule, unscheduled, practitioners)\n        RECORD(scenario, method, metrics)\n        PRINT unscheduled request IDs          // never dropped silently\n\nMONTE_CARLO(Requests_Core, Practitioners, N_DAYS)   // robustness check\nREPORT comparison table: method × scenario × metric\n"], ["2 Load and validate", "FUNCTION LOAD_AND_VALIDATE(scenario):\n    read the three sheets; join requests to outcomes ON RequestID\n    FOR EACH request r:\n        ASSERT r.ExpectedDuration > 0 AND 0 ≤ r.NoShowProb ≤ 1\n        ASSERT r.EligibleRole IN {GP, Nurse}\n        r.urgency ← \"semi-urgent\" IF r.BookingChannel = \"Walk-in\" ELSE \"routine\"   // stated assumption\n    FOR EACH practitioner p:\n        ASSERT p.Start < p.BreakStart < p.BreakEnd < p.Finish\n        p.available ← (p.Finish − p.Start) − (p.BreakEnd − p.BreakStart)\n    RETURN requests, outcomes, practitioners\n"], ["3 Feasibility rules", "FUNCTION FITS(p, calendar[p], start, dur):\n    end ← start + dur\n    IF start < p.Start OR end > p.Finish + GRACE:            RETURN FALSE   // inside shift\n    IF start < p.BreakEnd AND end > p.BreakStart:           RETURN FALSE   // not in break\n    FOR EACH (a, b) IN calendar[p]:\n        IF NOT (end ≤ a OR start ≥ b):                      RETURN FALSE   // no overlap\n    RETURN TRUE\n\nFUNCTION NEAREST_SLOT(p, calendar[p], requested, dur):\n    t ← max(requested, p.Start)\n    WHILE t + dur ≤ p.Finish + GRACE:                       // search forward first\n        IF FITS(p, calendar[p], t, dur): RETURN t\n        t ← t + STEP\n    t ← requested − STEP\n    WHILE t ≥ p.Start:                                       // then look earlier\n        IF FITS(p, calendar[p], t, dur): RETURN t\n        t ← t − STEP\n    RETURN NONE\n\nFUNCTION ASSERT_FEASIBLE(schedule, practitioners):\n    FOR EACH appointment a: ASSERT a.role = a.practitioner.Role\n    FOR EACH practitioner p: sort p's appointments by start;\n        ASSERT each ends before the next starts, none in break, all inside shift + GRACE\n"], ["4 Planning", "FUNCTION PLAN(requests, practitioners, method):\n    calendar[p] ← empty for every p;  load[p] ← 0\n    schedule ← [];  unscheduled ← []\n    FOR EACH r IN requests SORTED BY BookedAt:              // the clinic sees requests in this order\n        eligible ← practitioners WHERE Role = r.EligibleRole\n        IF method = \"FCFS\":\n            first ← [r.Preferred] IF r.Preferred is a named, eligible ID ELSE eligible\n            best ← earliest NEAREST_SLOT over first;  IF NONE: earliest over eligible\n        ELSE:  // PROPOSED: compare every eligible practitioner\n            best ← NONE\n            FOR EACH p IN eligible:\n                s ← NEAREST_SLOT(p, calendar[p], r.RequestedMin, r.ExpectedDuration)\n                IF s = NONE: CONTINUE\n                cost ← |s − r.RequestedMin|                          // access delay\n                     + λ × load[p] / p.available                     // keep days balanced\n                     + (μ IF r.Preferred is named AND p ≠ r.Preferred ELSE 0)\n                IF best = NONE OR cost < best.cost: best ← (p, s, cost)\n        IF best = NONE: APPEND r TO unscheduled; CONTINUE\n        ADD [best.s, best.s + r.ExpectedDuration) TO calendar[best.p]\n        load[best.p] ← load[best.p] + r.ExpectedDuration × (1 − r.NoShowProb)   // expected minutes\n        APPEND (r, practitioner = best.p, scheduled = best.s) TO schedule\n    RETURN schedule, unscheduled\n"], ["5 Simulate the day", "FUNCTION SIMULATE_DAY(schedule, outcomes, practitioners, method):\n    attenders ← appointments WHERE outcome.Attends = 1    // no-shows never arrive\n    FOR EACH a IN attenders:\n        a.arrival ← a.scheduled + a.ArrivalOffset\n        a.ready   ← max(a.arrival, a.scheduled)            // the wait clock starts here\n    free[p] ← p.Start;  onBreak[p] ← FALSE;  busy[p] ← 0\n    WHILE some attender is not yet seen:\n        p   ← practitioner with the smallest free[p]       // next event\n        now ← free[p]\n        // floating break: finish patients booked before the break, then take the full break\n        IF NOT onBreak[p] AND now ≥ p.BreakStart AND no arrived own patient has scheduled < p.BreakStart:\n            onBreak[p] ← TRUE;  free[p] ← now + (p.BreakEnd − p.BreakStart);  CONTINUE\n        candidates ← CHOOSE_CANDIDATES(p, now, method)\n        IF candidates is empty:\n            free[p] ← next time something changes for p (an own patient becomes ready,\n                      a poolable patient becomes ready, or the break starts); CONTINUE\n        next ← candidates[0] IF method = \"FCFS\" ELSE argmax SCORE(c, p, now)\n        RECORD wait(next) ← now − next.ready,  seenBy ← p,  start ← now\n        free[p] ← now + next.ActualDuration;  busy[p] ← busy[p] + next.ActualDuration\n    RETURN results, busy\n\nFUNCTION CHOOSE_CANDIDATES(p, now, method):\n    IF method = \"FCFS\":\n        RETURN p's next own appointment in scheduled order, only if it is ready (ready ≤ now)\n    nextOwn ← earliest scheduled time among p's own unseen patients still to come\n    ready   ← own patients with ready ≤ now\n            + \"Any GP\" patients assigned to a busy GP, ready ≤ now,\n              AND now + ExpectedDuration ≤ nextOwn                // no stealing own time\n    IF ready is empty:\n        ready ← own patients already arrived but scheduled later,\n                WHERE now + ExpectedDuration ≤ nextOwn            // fill a no-show gap early\n    RETURN ready\n\nFUNCTION SCORE(c, p, now):\n    RETURN w_urg  × (1 IF c.urgency = \"semi-urgent\" ELSE 0)\n         + w_wait × max(0, now − c.ready)                        // ageing: long waits rise\n         + w_own  × (1 IF c.practitioner = p ELSE 0)              // doctor type / continuity\n         + w_short × 10 / c.ExpectedDuration                     // shortest job first\n"], ["6 Metrics", "FUNCTION COMPUTE_METRICS(results, schedule, unscheduled, practitioners):\n    waits ← [r.wait FOR r IN results]\n    meanWait ← mean(waits);  p90Wait ← 90th percentile(waits);  maxWait ← max(waits)\n    accessDelay ← mean(|a.scheduled − a.RequestedMin| FOR a IN schedule)\n    FOR EACH p: util[p] ← busy[p] / p.available                      // clinic rule 5\n    balance ← standard deviation(util)   (also max(util) − min(util))\n    overtime[p] ← max(0, last finish of p − p.Finish)\n    serviceLevel[u] ← share of urgency-u patients with wait ≤ target[u]\n    fairness ← meanWait and accessDelay grouped BY AgeBand and BY NewPatient\n    RETURN all of the above + count(unscheduled)\n"], ["7 Monte Carlo", "FUNCTION MONTE_CARLO(requests, practitioners, N_DAYS):\n    seed ← fixed value (state it in the report)\n    FOR method IN METHODS: schedule[method] ← PLAN(requests, practitioners, method)\n    REPEAT N_DAYS times:\n        FOR EACH request r:                                  // same draw used for both methods\n            attends  ~ Bernoulli(1 − r.NoShowProb)\n            offset   ~ round(Normal(−4, 6)) clipped to [−20, 25]\n            duration ~ Lognormal(mean = r.ExpectedDuration, CV = ActualDurationCV[type])\n        FOR method IN METHODS: COMPUTE_METRICS(SIMULATE_DAY(schedule[method], draws, …))\n    REPORT mean and spread of every metric per method\n"]];
+const GIT=[["c3ea6bf", "13:30", "Add project README and repository layout"], ["6413631", "13:30", "Add design overview, CT pattern, inputs and constants"], ["aa9f530", "13:30", "Pseudocode 1: experiment harness"], ["c5ec507", "13:30", "Pseudocode 2: load and validate"], ["fd56ecd", "13:30", "Pseudocode 3: feasibility rules and slot search"], ["149f937", "13:30", "Pseudocode 4: planning (FCFS vs cost-based assignment)"], ["468295f", "13:30", "Pseudocode 5: discrete-event day simulation and dispatch"], ["08ee617", "13:30", "Pseudocode 6: metrics"], ["425e6da", "13:30", "Pseudocode 7: Monte Carlo robustness runs"], ["b7d2048", "13:30", "Add colour-coded system flowchart (PNG + SVG)"], ["196f718", "13:30", "Add assumptions where notes and data disagree"], ["7de35ff", "14:05", "Add case dataset, requirements and gitignore"], ["605b8bc", "14:06", "Module 2: load and validate scenarios from the workbook"], ["b5a7ce0", "14:06", "Module 3: feasibility rules, nearest-slot search and schedule assertion"], ["3c9186f", "14:06", "Module 4: FCFS and cost-based planners (Stage 1)"], ["a04f569", "14:07", "Module 5: discrete-event day simulation with FCFS and score-based dispatch (Stage 2)"], ["ccc8465", "14:07", "Module 6: metrics (wait, access delay, utilisation, balance, fairness)"], ["e12e48d", "14:07", "Module 1: experiment harness over all scenarios with schedule export"], ["f3b1572", "14:07", "Module 7: Monte Carlo robustness runs with seeded re-drawn days"], ["c28af65", "14:08", "Add test suite: feasibility rules, Mini_Test hand trace, edge cases, simulator invariants"], ["8c05058", "14:08", "Add first full results run (all scenarios, lambda sweep, 200-day Monte Carlo)"], ["080b3e4", "14:08", "Document how to run the prototype and summarise results"], ["b28a39c", "14:09", "Add script to export the commit log as text and screenshot"], ["f6f4dfc", "14:09", "Export commit log for the report appendix"], ["ba0c078", "14:39", "Add out-of-sample demand generator from the workbook's stated method"], ["8ed5167", "14:39", "Add optional shift-end guard on pooled patients (validation found PR2 overtime) + test"], ["abe7b69", "14:39", "Add paired validation harness: fresh seeds, new demand, ablation, stress tests, fairness"], ["a878b8c", "14:39", "Add validation results (E0-E3)"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const hm=m=>{const h=8+Math.floor(m/60),mm=m%60;return h+':'+String(mm).padStart(2,'0')};
+const FIG={FCFS:[['61.8','min access delay'],['1.88','min mean wait'],['37','min overtime']],PROPOSED:[['40.8','min access delay'],['1.12','min mean wait'],['87','min overtime']]};
+let method='PROPOSED';
+function drawDay(){
+ const svg=$('day'),P=S.prac,W=1000,L=150,R=16,T=26,rh=50,H=T+P.length*rh+6,x=m=>L+(m/550)*(W-L-R);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let o='';
+ for(let t=0;t<=540;t+=60){o+=`<line x1="${x(t)}" x2="${x(t)}" y1="${T-6}" y2="${H-4}" stroke="#d5e2de"/><text x="${x(t)}" y="16" font-size="13" text-anchor="middle" fill="#53625f">${hm(t)}</text>`}
+ P.forEach((p,i)=>{const y=T+i*rh;
+  o+=`<text x="0" y="${y+20}" font-size="14" font-weight="600" fill="#14201e">${esc(p[1])}</text><text x="0" y="${y+37}" font-size="12" fill="#53625f">${p[0]} · ${p[2]} · ${hm(p[3])}–${hm(p[4])}</text>`;
+  o+=`<rect x="${x(p[3])}" y="${y+6}" width="${x(p[4])-x(p[3])}" height="${rh-14}" fill="#f2f7f5"/><rect x="${x(p[5])}" y="${y+6}" width="${x(p[6])-x(p[5])}" height="${rh-14}" fill="#e4ece9"/>`;
+  S[method].filter(r=>r[1]===p[0]).forEach(r=>{const w=Math.max(2,x(r[3])-x(r[2])-1.5);
+   if(r[6])o+=`<rect data-r="${r[0]}" x="${x(r[2])}" y="${y+8}" width="${w}" height="${rh-18}" rx="3" fill="${r[5]>0?'#d2492a':'#0f8a7e'}" tabindex="0"/>`;
+   else o+=`<rect data-r="${r[0]}" x="${x(r[2])+.75}" y="${y+8.75}" width="${Math.max(1,w-1.5)}" height="${rh-19.5}" rx="3" fill="#fff" stroke="#8aa39d" stroke-width="1.5" stroke-dasharray="4 3" tabindex="0"/>`});
+ });
+ svg.innerHTML=o;
+ $('figs').innerHTML=FIG[method].map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+ $('mF').setAttribute('aria-pressed',method==='FCFS');$('mP').setAttribute('aria-pressed',method==='PROPOSED');
+ const un=S[method].filter(r=>r[1]==='U').map(r=>r[0]);
+ $('tip').textContent=`Core day, realised outcomes, ${method==='FCFS'?'first-come-first-served':'proposed method as specified'}. ${un.length?'Unscheduled: '+un.join(', ')+'. ':''}Tap or hover a block for its details.`;
+}
+function info(e){const id=e.target.dataset&&e.target.dataset.r;if(!id)return;const r=S[method].find(q=>q[0]===id);
+ $('tip').textContent=r[6]?`${r[0]}: seen by ${r[1]} at ${hm(r[2])}–${hm(r[3])}, booked for ${hm(r[4])}, waited ${r[5]} min.`:`${r[0]}: booked with ${r[1]} at ${hm(r[4])}, did not attend.`}
+$('day').addEventListener('mouseover',info);$('day').addEventListener('focusin',info);$('day').addEventListener('click',info);
+$('mF').addEventListener('click',()=>{method='FCFS';drawDay()});$('mP').addEventListener('click',()=>{method='PROPOSED';drawDay()});
+drawDay();
+
+const SETS={
+ pseudo:PSEUDO.map(p=>({name:p[0],text:p[1]})),
+ proto:[['run_experiments.py','run_experiments'],['data.py','data'],['feasibility.py','feasibility'],['planner.py','planner'],['simulator.py','simulator'],['metrics.py','metrics'],['montecarlo.py','montecarlo']].map(f=>({name:f[0],url:'code/'+f[1]+'.txt'})),
+ valid:[['validate.py','validate'],['generator.py','generator']].map(f=>({name:f[0],url:'code/'+f[1]+'.txt'}))};
+document.querySelectorAll('.viewer').forEach(v=>{
+ const set=SETS[v.dataset.set];
+ v.innerHTML=`<div class="tabs" role="tablist">${set.map((f,i)=>`<button role="tab" data-i="${i}" aria-pressed="${i===0}">${esc(f.name)}</button>`).join('')}</div><div class="cbar"><b></b><button class="copy">Copy</button></div><pre><code></code></pre>`;
+ const code=v.querySelector('code'),lab=v.querySelector('.cbar b');
+ async function show(i){v.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));const f=set[i];lab.textContent=f.name;
+  if(f.text==null){code.textContent='Loading…';try{const r=await fetch(f.url);f.text=await r.text()}catch(e){f.text='Could not load this file. It is in the GitHub repository.'}}
+  code.textContent=f.text}
+ v.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+ v.querySelector('.copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(code.textContent);e.target.textContent='Copied'}catch(x){e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
+ show(0)});
+
+const row=(cells,heads)=>`<tr>${cells.map((c,i)=>`<td data-l="${heads[i]}"${/^[−+\d]/.test(c)&&i>0?' class="n"':''}>${c}</td>`).join('')}</tr>`;
+const CL=[['Books patients closer to the time they asked for','Access delay −19.6 min per patient (−35%), 95% CI −20.3 to −18.9; better on 100% of days and in every stress test','<span class="str s">Strong</span>'],['Balances practitioners\' days','Utilisation SD −0.032 (−28%), CI −0.035 to −0.028; better on 78% of days','<span class="str s">Strong</span>'],['Cuts typical waits','Mean wait −0.83 min (3.95 → 3.12), CI −0.93 to −0.72; P90 wait −2.5 min; better on 78% of days','<span class="str">Moderate: consistent, but under a minute</span>'],['Cuts worst-case waits','Max wait +0.3 min, CI −0.6 to +1.3','<span class="str x">Not supported</span>'],['Costs nothing extra','Unscheduled +0.36 requests a day (one more unbooked patient about every 3 days); overtime +2.5 min a day','<span class="str">Small costs, not zero</span>']];
+$('claims').innerHTML=CL.map(r=>row(r,['Claim','Evidence','Strength'])).join('');
+$('exps').innerHTML=[['E0 Realised days','Workbook\'s Core, HighNoShow and Absence days','1 each','n/a'],['E1 Core demand','Fresh outcomes on the Core requests','1,000','31102'],['E2 New demand','New requests and outcomes from the workbook\'s stated generation method','500','31103'],['E3 Stress','E2 with doubled no-shows; Dr Tran absent; 135 requests','300 each','31104']].map(r=>row(r,['Experiment','What varies','Days','Seed'])).join('');
+$('mets').innerHTML=[['Mean wait (min)','The brief\'s target; clinic rule 4 definition'],['P90 wait (min)','A bad but common experience; the mean hides it'],['Max wait (min)','Worst case; where unfairness shows'],['Access delay (min)','Distance from the requested time; the planner\'s main lever'],['Utilisation SD','The brief\'s "balanced day"; spread across the five practitioners'],['Overtime (min/day)','Cost to staff; total minutes past rostered finish'],['Unscheduled (requests/day)','Patients not served at all']].map(r=>row(r,['Metric','Why it fits'])).join('');
+
+const MH=['Metric','FCFS','As specified','Difference','Proposed + fix','Difference','Days better'];
+$('main').innerHTML=[['Mean wait (min)','3.95','3.01','−0.94 [−1.05, −0.83]','3.12','−0.83 [−0.93, −0.72]','78%'],['P90 wait (min)','12.76','9.98','−2.79 [−3.16, −2.41]','10.28','−2.48 [−2.86, −2.11]','72%'],['Max wait (min)','26.21','26.28','+0.06 [−0.89, +1.04]','26.53','+0.32 [−0.63, +1.28]','45%'],['Access delay (min)','55.57','35.93','−19.64 [−20.32, −18.95]','35.93','−19.64 [−20.32, −18.95]','100%'],['Utilisation SD','0.114','0.084','−0.029 [−0.033, −0.026]','0.082','−0.032 [−0.035, −0.028]','78%'],['Overtime (min/day)','49.7','73.2','+23.5 [+21.1, +25.8]','52.2','+2.5 [+0.9, +4.1]','44%'],['Unscheduled (per day)','1.54','1.91','+0.36 [+0.28, +0.45]','1.91','+0.36 [+0.28, +0.45]','2% (worse on 23%)']].map(r=>row(r,MH)).join('');
+const RH=['Condition','Days','Mean wait','P90 wait','Access delay','Utilisation SD','Overtime','Unscheduled'];
+$('rob').innerHTML=[['E1 Core demand','1,000','−0.05 [−0.11, +0.01]','−0.33 [−0.56, −0.10]','−21.0','−0.001 [−0.003, 0.000]','+5.2 [+4.3, +6.2]','0'],['E2 New demand','500','−0.83 [−0.93, −0.72]','−2.48 [−2.86, −2.11]','−19.6','−0.032 [−0.035, −0.028]','+2.5 [+0.9, +4.1]','+0.36'],['E3 Doubled no-shows','300','−0.66 [−0.77, −0.55]','−2.07 [−2.49, −1.66]','−19.1','−0.025 [−0.030, −0.021]','+3.3 [+1.2, +5.4]','+0.24'],['E3 Dr Tran absent','300','−0.56 [−0.73, −0.40]','−1.82 [−2.46, −1.21]','−19.0','−0.010 [−0.014, −0.007]','−5.0 [−7.0, −3.1]','+0.31'],['E3 Overload, 135 requests','300','−0.84 [−1.00, −0.69]','−2.26 [−2.82, −1.72]','−20.1','−0.015 [−0.018, −0.011]','−3.2 [−5.4, −1.0]','+0.73']].map(r=>row(r,RH)).join('');
+const D=[['Access delay','min from requested time',55.57,35.93,70],['P90 wait','minutes',12.76,10.28,16],['Mean wait','minutes',3.95,3.12,5],['Utilisation SD','spread across staff',0.114,0.082,.14],['Overtime','min a day, all staff',49.7,52.2,70]];
+$('dumb').innerHTML=D.map(d=>{const a=d[2]/d[4]*100,b=d[3]/d[4]*100;return `<div class="dr"><div class="l">${d[0]}<span>${d[1]}</span></div><div class="track"><div class="seg" style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%"></div><div class="d f" style="left:${a}%" title="FCFS ${d[2]}"></div><div class="d p" style="left:${b}%" title="Proposed + fix ${d[3]}"></div></div><div class="v">${d[2]} → <b>${d[3]}</b></div></div>`}).join('');
+
+const groups=[['Push 1 · 13:32','Design',0,11],['Push 2 · 14:33','Prototype',11,24],['Push 3 · 15:34','Validation',24,28]];
+$('pushes').innerHTML=groups.map(g=>`<div class="push"><h3>${g[1]}</h3><div class="mute small">${g[0]} · ${g[3]-g[2]} commits</div><ol>${GIT.slice(g[2],g[3]).map(c=>`<li><code>${esc(c[0])}</code><span>${esc(c[2])} <span class="mute">${esc(c[1])}</span></span></li>`).join('')}</ol></div>`).join('');
+}
+</script>
+</body>
+</html>
